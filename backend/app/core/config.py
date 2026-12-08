@@ -15,7 +15,15 @@ class Settings(BaseSettings):
     app_version: str = "0.1.0"
     environment: str = "development"
     valhalla_url: HttpUrl = HttpUrl("http://valhalla:8002")
-    request_timeout_seconds: float = Field(default=5.0, gt=0)
+    valhalla_connect_timeout_seconds: float = Field(default=2.0, gt=0)
+    valhalla_read_timeout_seconds: float = Field(default=15.0, gt=0)
+    valhalla_request_timeout_seconds: float = Field(default=20.0, gt=0)
+    valhalla_max_snap_distance_meters: float = Field(default=1000.0, gt=0)
+    valhalla_max_distance_disable_hierarchy_culling_meters: int = Field(
+        default=500_000, gt=0
+    )
+    routing_dataset_identifier: str | None = None
+    readiness_cache_seconds: float = Field(default=30.0, gt=0)
 
 
 @lru_cache

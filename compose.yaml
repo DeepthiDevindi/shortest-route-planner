@@ -8,10 +8,13 @@ services:
       APP_ENVIRONMENT: ${APP_ENVIRONMENT:-development}
       APP_VERSION: ${APP_VERSION:-0.1.0}
       VALHALLA_URL: ${VALHALLA_URL:-http://valhalla:8002}
-      REQUEST_TIMEOUT_SECONDS: ${REQUEST_TIMEOUT_SECONDS:-5}
-    depends_on:
-      valhalla:
-        condition: service_healthy
+      VALHALLA_CONNECT_TIMEOUT_SECONDS: ${VALHALLA_CONNECT_TIMEOUT_SECONDS:-2}
+      VALHALLA_READ_TIMEOUT_SECONDS: ${VALHALLA_READ_TIMEOUT_SECONDS:-15}
+      VALHALLA_REQUEST_TIMEOUT_SECONDS: ${VALHALLA_REQUEST_TIMEOUT_SECONDS:-20}
+      VALHALLA_MAX_SNAP_DISTANCE_METERS: ${VALHALLA_MAX_SNAP_DISTANCE_METERS:-1000}
+      VALHALLA_MAX_DISTANCE_DISABLE_HIERARCHY_CULLING_METERS: ${VALHALLA_MAX_DISTANCE_DISABLE_HIERARCHY_CULLING_METERS:-500000}
+      ROUTING_DATASET_IDENTIFIER: ${ROUTING_DATASET_IDENTIFIER:-}
+      READINESS_CACHE_SECONDS: ${READINESS_CACHE_SECONDS:-30}
     healthcheck:
       test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8080/api/v1/health', timeout=3)"]
       interval: 15s
@@ -20,20 +23,34 @@ services:
     restart: unless-stopped
 
   valhalla:
-    image: valhalla/valhalla:run-3.3.0
+    profiles: ["routing"]
+    image: ghcr.io/valhalla/valhalla-scripted:3.9.3@sha256:d438516425e785442562852d2f38d048478b6895bb15850491b81332f85bc4be
     volumes:
-      - valhalla-data:/data
+      - ./infrastructure/valhalla/data:/custom_files
     environment:
       tile_urls: "${VALHALLA_TILE_URLS:-}"
       serve_tiles: "True"
-    expose:
-      - "8002"
+      tileset_name: "sri_lanka"
+      path_extension: ""
+      server_threads: "${VALHALLA_THREADS:-2}"
+      force_rebuild: "${VALHALLA_FORCE_REBUILD:-False}"
+      use_tiles_ignore_pbf: "${VALHALLA_USE_TILES_IGNORE_PBF:-True}"
+      build_admins: "True"
+      build_time_zones: "False"
+      build_elevation: "False"
+      build_transit: "False"
+      use_default_speeds_config: "False"
+      build_tar: "True"
+    ports:
+      - "127.0.0.1:${VALHALLA_PORT:-8002}:8002"
+    mem_limit: "${VALHALLA_MEMORY_LIMIT:-10g}"
+    cpus: "${VALHALLA_CPUS:-4}"
     healthcheck:
-      test: ["CMD-SHELL", "wget -q -O - http://127.0.0.1:8002/status || exit 1"]
+      test: ["CMD-SHELL", "curl --fail --silent http://127.0.0.1:8002/status >/dev/null"]
       interval: 30s
-      timeout: 10s
-      retries: 10
-      start_period: 10m
+      timeout: 8s
+      retries: 5
+      start_period: 30m
     restart: unless-stopped
 
   nominatim:
@@ -47,6 +64,3 @@ services:
     image: ghcr.io/maplibre/martin:v0.18.1
     expose:
       - "3000"
-
-volumes:
-  valhalla-data:
