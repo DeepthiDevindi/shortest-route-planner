@@ -24,6 +24,17 @@ Standalone Flutter and FastAPI application for fixed-start, open-route road-dist
 
 See the [Day 2 implementation report](docs/DAY_02_REPORT.md) and [Day 3 implementation report](docs/DAY_03_REPORT.md) for verified results and limitations.
 
+## Day 4 scope
+
+- Public directed matrix endpoint: `POST /api/v1/routing/matrix`.
+- Fixed start-first ordering, up to 15 destinations, 16-location maximum.
+- Bounded pairwise Valhalla routing, null unreachable pairs and structured dependency failures.
+- Bounded in-memory cache, configurable concurrency and matrix deadline.
+- Native `/sources_to_targets` evaluation; pairwise routing remains the verified production strategy.
+- Held–Karp, OR-Tools and mobile matrix UI remain out of scope.
+
+See [docs/DAY_04_REPORT.md](docs/DAY_04_REPORT.md) and [docs/API_REFERENCE.md](docs/API_REFERENCE.md).
+
 ## Local startup
 
 ```powershell

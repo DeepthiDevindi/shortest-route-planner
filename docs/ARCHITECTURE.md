@@ -6,4 +6,6 @@ The `/api/v1/health` endpoint reports process availability. `/api/v1/health/read
 
 FastAPI owns a pooled asynchronous HTTPX client for the application lifespan. Routing has independent connect, read and total request timeouts; route logging excludes user coordinates. The API reports the configured hierarchy-culling threshold while marking its per-request effective state and global optimality as unverified.
 
+Day 4 adds `POST /api/v1/routing/matrix`, a reusable matrix service, bounded pairwise scheduling and a bounded in-memory cache. Matrix locations retain start-first and destination-supplied ordering. Each non-diagonal directed pair calls the existing Valhalla route adapter independently. A matrix request has a 60-second overall deadline and defaults to four downstream requests concurrently. Native Valhalla `/sources_to_targets` is evaluated separately but is not the production strategy because its unreachable-pair behavior was not sufficiently reliable.
+
 Valhalla is an opt-in Compose `routing` profile using the official scripted image. The Sri Lanka PBF and built tiles persist under the ignored `infrastructure/valhalla/data/` directory. Normal Compose application startup does not launch the routing profile or build a dataset.

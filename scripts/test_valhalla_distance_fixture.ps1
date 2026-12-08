@@ -154,8 +154,9 @@ try {
     $env:RUN_ROUTING_INTEGRATION = "1"
     $env:VALHALLA_FIXTURE_URL = $FixtureUrl
     Set-Location (Join-Path $RepositoryRoot "backend")
-    $TestResult = & uv run pytest -q tests/integration/test_controlled_fixture.py
+    $TestResult = & uv run pytest -q tests/integration/test_controlled_fixture.py 2>&1
     if ($LASTEXITCODE -ne 0) {
+        $TestResult | Write-Output
         throw "Controlled Valhalla integration tests failed."
     }
     $TestResult | Write-Output

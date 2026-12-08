@@ -98,12 +98,36 @@ All errors use `{"error":{"code":"...","message":"...","details":null}}`. Reques
 | 504 | `ROUTING_TIMEOUT` | The route request exceeded its time limit. |
 | 500 | `INTERNAL_ERROR` | An unexpected API error occurred. |
 
-## Future Day 4 distance-matrix contract
+## Day 4 distance-matrix contract
 
-The matrix is not implemented in Day 3. The next service should preserve the same directed automobile/distance-only routing profile and explicit accuracy limits:
+Implemented in Day 4 at `POST /api/v1/routing/matrix`.
 
-- Request separate `sources` and `targets` arrays of stable point IDs and coordinates; do not assume the matrix is symmetric.
-- Return each source-target pair with its IDs, status, and integer-metre road distance. An unreachable pair must be explicitly unavailable/null, never replaced with a straight-line distance.
-- Preserve `auto`, shortest-distance settings, dataset/engine metadata, and the same snap/optimality caveats. Matrix responses need not include per-pair geometry.
-- Bound source, target, and total pair counts; validate the same coordinate, region, and snapping constraints as the route endpoint.
-- Consumers must treat `A → B` and `B → A` as independent values and handle unreachable pairs before optimization.
+The request contains a fixed `start` and 1–15 ordered `destinations`. Each location requires a unique non-empty ID and has latitude/longitude plus an optional name. Extra fields are rejected. Duplicate IDs return HTTP 422.
+
+```json
+{
+  "start": {
+    "id": "start",
+    "latitude": 6.9337271,
+    "longitude": 79.8500803
+  },
+  "destinations": [
+    {
+      "id": "destination_1",
+      "latitude": 6.8699688,
+      "longitude": 79.8882835
+    },
+    {
+      "id": "destination_2",
+      "latitude": 6.8472783,
+      "longitude": 79.9266082
+    }
+  ]
+}
+```
+
+The response preserves supplied location order. Index 0 is the fixed start. Distances are directed integer metres. Diagonal entries are zero. A different ID at the exact same coordinate is defined as a zero-distance pair. Unreachable entries use JSON `null` and explicit pair status; they are never replaced by straight-line distance or fabricated values.
+
+The matrix uses pairwise Valhalla `/route` requests. Matrix concurrency is bounded to four in the default configuration, and the matrix deadline is 60 seconds. A 16-location matrix contains 256 entries and 240 directed non-diagonal pairs. Cache hits/misses, successful, unreachable, unresolved and infrastructure-error counts are reported.
+
+The native `/sources_to_targets` response was evaluated but not selected for production Day 4. It returned live cost-matrix distances matching tested point-to-point values, including one-way asymmetry, but unrelated coordinates can produce HTTP 400 for routing-distance limits instead of a reliable confirmed-disconnection response.

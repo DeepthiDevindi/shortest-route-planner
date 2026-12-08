@@ -23,3 +23,11 @@ Valhalla's `/route` response supplies correlated endpoint coordinates but not a 
 Valhalla's encoded polyline6 shapes are decoded and range-checked, consecutive duplicates are removed, and the first/last coordinates are checked against the correlated endpoints. GeoJSON positions are emitted as `[longitude, latitude]`. Route distance uses Valhalla's `summary.length` in kilometres and decimal half-up conversion to integer metres. Values below the supported integer-metre precision are rejected. The conversion does not increase Valhalla's source precision.
 
 An isolated deterministic OSM fixture exercises the same pinned Valhalla engine against a short, slow residential road and a longer, faster primary road, one-way connectivity, alternative legal paths and a disconnected component. An independent Dijkstra calculation confirms the fixture's distance-optimal path; test evidence and command are recorded in `docs/DAY_03_REPORT.md`.
+
+## Directed matrix
+
+The Day 4 matrix uses pairwise calls to the validated `/route` adapter rather than native `/sources_to_targets`. This preserves the existing integer-metre, snap, direction and structured-error behavior. Native matrix evaluation showed live Valhalla cost-matrix agreement for several Sri Lankan pairs and one-way roads, but unrelated endpoint coordinates can return a routing-distance-limit HTTP 400 instead of a dependable unreachable-road representation.
+
+Every non-diagonal matrix pair is calculated independently. Diagonal entries are zero, identical-coordinate locations are zero between IDs, and confirmed road-disconnection statuses use null distance entries. Routing-limit pairs are unresolved, not disconnected. Infrastructure and timeout errors are returned as structured dependency failures.
+
+The matrix cache is keyed by ordered directed coordinates, not by an unordered pair. It includes dataset, engine version, culling limit and snap-limit metadata. It has configurable size and TTL limits and never caches infrastructure failures.

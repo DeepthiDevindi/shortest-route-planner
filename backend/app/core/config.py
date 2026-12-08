@@ -24,6 +24,11 @@ class Settings(BaseSettings):
     )
     routing_dataset_identifier: str | None = None
     readiness_cache_seconds: float = Field(default=30.0, gt=0)
+    matrix_max_destinations: int = Field(default=15, ge=1, le=15)
+    matrix_max_concurrency: int = Field(default=4, ge=1, le=16)
+    matrix_request_timeout_seconds: float = Field(default=60.0, gt=0)
+    matrix_cache_max_entries: int = Field(default=256, ge=1)
+    matrix_cache_ttl_seconds: float = Field(default=300.0, gt=0)
 
 
 @lru_cache

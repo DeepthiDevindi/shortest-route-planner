@@ -260,3 +260,46 @@ async def test_controlled_disconnected_component_returns_route_not_found():
 
     assert response.status_code == 404
     assert response.json()["error"]["code"] == "ROUTE_NOT_FOUND"
+
+
+@pytest.mark.asyncio
+async def test_native_matrix_fixture_matches_pairwise_distance_and_one_way_behavior():
+    nodes, _ = _graph_from_osm()
+    locations = [
+        {
+            "lat": nodes["100"][0],
+            "lon": nodes["100"][1],
+        },
+        {
+            "lat": nodes["105"][0],
+            "lon": nodes["105"][1],
+        },
+        {
+            "lat": nodes["106"][0],
+            "lon": nodes["106"][1],
+        },
+    ]
+    payload = {
+        "sources": locations,
+        "targets": locations,
+        "costing": "auto",
+        "units": "kilometers",
+        "costing_options": {
+            "auto": {
+                "shortest": True,
+                "disable_hierarchy_pruning": True,
+            }
+        },
+    }
+    async with httpx.AsyncClient(
+        base_url=FIXTURE_URL,
+        timeout=20,
+    ) as client:
+        response = await client.post("/sources_to_targets", json=payload)
+
+    assert response.status_code == 200, response.text
+    body = response.json()
+    matrix = body["sources_to_targets"]
+    assert abs(round(matrix[0][1]["distance"] * 1000) - 1550) <= 3
+    assert abs(round(matrix[1][2]["distance"] * 1000) - 347) <= 1
+    assert abs(round(matrix[2][1]["distance"] * 1000) - 347) <= 1

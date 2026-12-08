@@ -52,6 +52,8 @@ To build a small isolated Valhalla graph from the checked-in OSM XML fixture, co
 
 The script requires the Day 2 Valhalla config and admin database, uses the pinned Valhalla image, binds only to loopback port 8003 by default, and removes only its own temporary container and data.
 
+The backend matrix endpoint accepts at most 15 destinations plus the fixed start. It defaults to four concurrent downstream requests, a 60-second matrix deadline and a 256-entry/300-second in-memory cache. Override settings with `MATRIX_MAX_DESTINATIONS`, `MATRIX_MAX_CONCURRENCY`, `MATRIX_REQUEST_TIMEOUT_SECONDS`, `MATRIX_CACHE_MAX_ENTRIES` and `MATRIX_CACHE_TTL_SECONDS`.
+
 For Android emulator use `http://10.0.2.2:8080`. A physical device must use the host LAN address and debug-only cleartext configuration.
 
 The debug Android manifest permits cleartext HTTP only for development builds. Release builds do not enable cleartext traffic. MapLibre 0.28.1 is included but no map style or map screen is initialized in Day 1. Native MapLibre configuration must be rechecked before the map feature is enabled.
